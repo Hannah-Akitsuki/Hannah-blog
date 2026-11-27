@@ -750,6 +750,38 @@ a.seg-btn{display:inline-flex;align-items:center;text-decoration:none}
   display:inline-flex;align-items:center;border:1px solid var(--green);color:var(--green);
   border-radius:999px;padding:3px 10px;font-size:11px;margin:0 6px 6px 0;
 }
+
+/* ============ 步骤状态类演示（引导 / 格式化 / 编译 / IO 层次 / 中断） ============ */
+.demo-stage svg.ds{display:block;width:100%;height:auto}
+.ds-th{fill:var(--ink);font:600 14px 'DM Sans','Microsoft YaHei',sans-serif}
+.ds-ts{fill:var(--muted);font:12px 'DM Sans','Microsoft YaHei',sans-serif}
+.ds-tc{fill:var(--ink);font:600 12px ui-monospace,'SF Mono',Consolas,monospace}
+.ds-node{fill:var(--card);stroke:var(--line);transition:fill .25s,stroke .25s}
+.ds-caps{fill:var(--card);stroke:var(--line);transition:fill .25s,stroke .25s}
+.ds-grid{stroke:var(--line);stroke-width:1;transition:stroke .25s}
+.ds-out{fill:none;stroke:var(--line);stroke-width:1.5;transition:stroke .25s}
+.ds-arr{stroke:var(--muted);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:stroke .25s}
+.ds-lead{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 4;fill:none}
+.demo-stage .mid{text-anchor:middle}
+.demo-stage .endx{text-anchor:end}
+.demo-stage g.act>.ds-node{fill:color-mix(in srgb,var(--green) 16%,var(--card));stroke:var(--green);stroke-width:2}
+.demo-stage g.done>.ds-node{fill:color-mix(in srgb,var(--green) 8%,var(--card));stroke:color-mix(in srgb,var(--green) 45%,transparent)}
+.demo-stage g.act>.ds-th,.demo-stage g.act>.ds-ts,.demo-stage g.act>.ds-tc{fill:var(--green)}
+.demo-stage g.act>.ds-caps{fill:color-mix(in srgb,var(--green) 16%,var(--card));stroke:var(--green)}
+.demo-stage g.done>.ds-caps{fill:color-mix(in srgb,var(--green) 8%,var(--card));stroke:color-mix(in srgb,var(--green) 45%,transparent)}
+.demo-stage g.act>.ds-out{stroke:var(--green);stroke-width:2}
+.demo-stage g.done>.ds-out{stroke:color-mix(in srgb,var(--green) 45%,transparent)}
+.demo-stage g.act>.ds-grid{stroke:var(--green)}
+.demo-stage g.act>.ds-arr{stroke:var(--green)}
+.demo-stage g.fade>*{opacity:.22;transition:opacity .3s}
+.demo-stage g.fade.act>*,.demo-stage g.fade.done>*{opacity:1}
+.demo-stage g.vanish.act>*{opacity:1}
+.demo-stage g.vanish.done>*{opacity:.12}
+.demo-meta .ds-key{color:var(--green);font-size:12px}
+@media (prefers-reduced-motion: no-preference){
+  @keyframes dsPulse{0%,100%{opacity:1}50%{opacity:.55}}
+  .demo-stage g.act .ds-pul{animation:dsPulse 1.2s ease-in-out infinite}
+}
 .demo-badge.alt{border-color:var(--line);color:var(--muted)}
 
 /* 排序 */

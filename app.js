@@ -613,7 +613,7 @@ async function renderDemos() {
   const box = $('#demoList');
   if (!box || box.dataset.ready === '1') return;
   try {
-    demoRegistry = await import('./demos/registry.mjs');
+    demoRegistry = await import('./demos/registry.mjs?v=31');
   } catch (e) {
     console.error(e);
     box.innerHTML = '<div class="empty">演示清单加载失败，请刷新重试。</div>';
@@ -658,7 +658,7 @@ async function openDemo(id, fromHash, query) {
   holder.innerHTML = '<div class="demo-loading">正在加载演示…</div>';
   if (list) list.hidden = true;
   try {
-    const mod = await import('./demos/' + id + '.mjs');
+    const mod = await import('./demos/' + id + '.mjs?v=31');
     if (token !== demoToken) return;
     holder.innerHTML = '';
     const params = new URLSearchParams(query || '');
