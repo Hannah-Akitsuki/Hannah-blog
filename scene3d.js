@@ -50,7 +50,9 @@ function use3D() {
     const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     if (c) {
       if (c.saveData) return false;
-      if (/^(slow-2g|2g|3g)$/.test(String(c.effectiveType || ''))) return false;
+      /* 只挡真正极慢的 2g：桌面 Chrome 在正常 WiFi 下也常把 effectiveType 误判为 3g，
+         误判会把整个 3D 场景关掉（用户看到静态图「不会动」），故不再按 3g 关闭 */
+      if (/^(slow-2g|2g)$/.test(String(c.effectiveType || ''))) return false;
       if (c.downlink && c.downlink < 1) return false;   // 实测带宽过低（仅挡极慢连接）
     }
     if (innerWidth < 900) return false;                                    // 窄屏只留静态图
