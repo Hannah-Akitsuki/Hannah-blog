@@ -677,13 +677,21 @@ function openMapViewer(m) {
   $('#mmTitle').textContent = m.title || m.course || '';
   const img = $('#mmImg');
   img.style.transform = 'translate(0,0) scale(1)';
-  img.src = '';
+  /* 先用缩略图占位并适配，原图加载完成后替换并重新适配，弱网下不用干等 */
+  let fullDone = false;
+  img.onload = () => { if (fullDone) $('#mmLoading').hidden = true; mmFit(); };
+  img.src = m.thumb || '';
   $('#mmViewer').hidden = false;
   $('#mmLoading').hidden = false;
   document.body.style.overflow = 'hidden';
-  img.onload = () => { $('#mmLoading').hidden = true; mmFit(); };
-  img.src = m.full;
-  img.alt = m.title || '';
+  const full = new Image();
+  full.onload = () => {
+    if (mmOpen !== m.id) return;
+    fullDone = true;
+    img.src = m.full;
+    img.alt = m.title || '';
+  };
+  full.src = m.full;
 }
 function closeMapViewer() {
   if ($('#mmViewer').hidden) return;
