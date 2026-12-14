@@ -110,6 +110,10 @@ function refreshOwnerViews() {
   renderPlan();
   renderTokenState();
   setPublish(planPublishState === 'saving' || planPublishState === 'fail' ? planPublishState : 'idle');
+  /* 思维导图的可见性跟站主模式走；正停在该视图时重渲染 */
+  const mmView = $('#view-mindmaps');
+  if (mmView && mmView.classList.contains('active')) renderMindmaps();
+  else updateMindmapGate();
 }
 function toggleOwner() {
   setOwner(!isOwner());
@@ -589,6 +593,163 @@ function moveTermCursor(delta) {
   const items = $$('#glossaryList .term-item');
   items.forEach((el, i) => el.classList.toggle('on', i === termCursor));
   if (items[termCursor]) items[termCursor].scrollIntoView({ block: 'nearest' });
+}
+/* ---------------- 思维导图 ----------------
+   数据在 data/mindmaps.json，进入视图时才加载。
+   releaseAt 之前仅站主模式可见；到点后自动对所有人公开。 */
+const MINDMAP_KEY = 'mindmaps';
+let mindmapData = null;
+let mindmapLoading = null;
+let mmOpen = null;        /* 当前打开的导图 id */
+let mmScale = 1, mmTx = 0, mmTy = 0;
+
+function mindmapsPublic() {
+  if (!mindmapData || !mindmapData.releaseAt) return true;
+  const t = new Date(mindmapData.releaseAt);
+  return !(t.getTime() > 0) || Date.now() >= t.getTime();
+}
+function mindmapsVisible() { return mindmapsPublic() || isOwner(); }
+function ensureMindmaps() {
+  if (mindmapData) return Promise.resolve();
+  if (!mindmapLoading) {
+    mindmapLoading = loadJSON('data/mindmaps.json')
+      .then(g => { mindmapData = g || { maps: [] }; })
+      .catch(() => { mindmapData = { maps: [] }; })
+      .then(() => { mindmapLoading = null; });
+  }
+  return mindmapLoading;
+}
+/* 首页 STUDY 卡片与视图内容的可见性：未公开且非站主 → 隐藏 */
+function updateMindmapGate() {
+  const card = $('#mindmapCard');
+  if (card) card.hidden = !mindmapsVisible();
+  const seg = $('#mindmapSeg');
+  if (seg) seg.hidden = !mindmapsVisible();
+  const note = $('#mindmapNote');
+  if (note) note.hidden = !(isOwner() && !mindmapsPublic());
+}
+function renderMindmaps() {
+  updateMindmapGate();
+  const grid = $('#mindmapGrid');
+  if (!grid) return;
+  ensureMindmaps().then(() => {
+    updateMindmapGate();
+    const visible = mindmapsVisible();
+    const maps = visible ? (mindmapData.maps || []) : [];
+    $('#mindmapLocked').hidden = visible;
+    grid.innerHTML = maps.map(m => `<button class="mindmap-card" type="button" data-mm="${esc(m.id)}">
+      <span class="mm-thumb"><img src="${esc(m.thumb)}" alt="${esc(m.title)} 缩略图" loading="lazy"
+        width="${m.thumbWidth || ''}" height="${m.thumbHeight || ''}"></span>
+      <span class="mm-meta">
+        <span class="eyebrow">${esc(m.course || '')}</span>
+        <b>${esc(m.title)}</b>
+        <span class="tiny">${esc(m.source || '')}${m.added ? ' · ' + esc(m.added) : ''}</span>
+        <span class="study-go">打开查看器 →</span>
+      </span>
+    </button>`).join('');
+  });
+}
+/* 查看器：初始适配宽度，滚轮以光标为中心缩放，拖拽平移，双击切换 100% */
+function mmApply() {
+  const img = $('#mmImg');
+  img.style.transform = 'translate(' + mmTx + 'px,' + mmTy + 'px) scale(' + mmScale + ')';
+}
+function mmFit() {
+  const img = $('#mmImg');
+  const stage = $('#mmStage');
+  if (!img.naturalWidth) return;
+  const s = Math.min((stage.clientWidth - 24) / img.naturalWidth, 1);
+  mmScale = s;
+  mmTx = (stage.clientWidth - img.naturalWidth * s) / 2;
+  mmTy = (stage.clientHeight - img.naturalHeight * s) / 2;
+  mmApply();
+}
+function mmZoomAt(cx, cy, factor) {
+  const next = Math.min(3, Math.max(0.08, mmScale * factor));
+  const k = next / mmScale;
+  mmTx = cx - (cx - mmTx) * k;
+  mmTy = cy - (cy - mmTy) * k;
+  mmScale = next;
+  mmApply();
+}
+function openMapViewer(m) {
+  mmOpen = m.id;
+  $('#mmTitle').textContent = m.title || m.course || '';
+  const img = $('#mmImg');
+  img.style.transform = 'translate(0,0) scale(1)';
+  img.src = '';
+  $('#mmViewer').hidden = false;
+  $('#mmLoading').hidden = false;
+  document.body.style.overflow = 'hidden';
+  img.onload = () => { $('#mmLoading').hidden = true; mmFit(); };
+  img.src = m.full;
+  img.alt = m.title || '';
+}
+function closeMapViewer() {
+  if ($('#mmViewer').hidden) return;
+  $('#mmViewer').hidden = true;
+  $('#mmImg').src = '';
+  mmOpen = null;
+  document.body.style.overflow = '';
+}
+function initMapViewer() {
+  const viewer = $('#mmViewer');
+  const stage = $('#mmStage');
+  if (!viewer || viewer.dataset.bound) return;
+  viewer.dataset.bound = '1';
+  $('#mmClose').addEventListener('click', closeMapViewer);
+  $('#mmZoomIn').addEventListener('click', () => mmZoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 1.25));
+  $('#mmZoomOut').addEventListener('click', () => mmZoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 0.8));
+  $('#mmReset').addEventListener('click', mmFit);
+  viewer.addEventListener('click', e => { if (e.target === viewer || e.target === stage) closeMapViewer(); });
+  stage.addEventListener('wheel', e => {
+    e.preventDefault();
+    const r = stage.getBoundingClientRect();
+    mmZoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.15 : 1 / 1.15);
+  }, { passive: false });
+  stage.addEventListener('dblclick', e => {
+    if (e.target.closest('.mm-btn')) return;
+    const r = stage.getBoundingClientRect();
+    if (Math.abs(mmScale - 1) < 0.01) mmFit();
+    else mmZoomAt(e.clientX - r.left, e.clientY - r.top, 1 / mmScale);
+  });
+  /* 指针拖拽 / 双指捏合：同一套 pointer 事件处理 */
+  const pts = new Map();
+  let pinch = null;
+  stage.addEventListener('pointerdown', e => {
+    if (e.target.closest('.mm-btn')) return;
+    stage.setPointerCapture(e.pointerId);
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2) {
+      const [a, b] = [...pts.values()];
+      pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y), scale: mmScale };
+    }
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    const prev = pts.get(e.pointerId);
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      const r = stage.getBoundingClientRect();
+      const cx = (a.x + b.x) / 2 - r.left, cy = (a.y + b.y) / 2 - r.top;
+      const factor = (d / pinch.dist) * pinch.scale / mmScale;
+      mmZoomAt(cx, cy, factor);
+      pinch.scale = mmScale;
+      pinch.dist = d;
+    } else if (pts.size === 1) {
+      mmTx += e.clientX - prev.x;
+      mmTy += e.clientY - prev.y;
+      mmApply();
+    }
+  });
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; };
+  stage.addEventListener('pointerup', up);
+  stage.addEventListener('pointercancel', up);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !viewer.hidden) closeMapViewer();
+  });
 }
 /* ---------------- 交互演示 ----------------
    列表只加载 registry；每个演示是独立 ESM 模块，点开时才 import()，
@@ -1938,7 +2099,7 @@ function initArticleTools() {
 }
 
 /* ---------------- 视图路由 ---------------- */
-const VIEWS = ['home', 'now', 'books', 'notes', 'article', 'glossary', 'demos', 'links', 'archive', 'music', 'photos', 'diary', 'plan', 'guestbook', 'about'];
+const VIEWS = ['home', 'now', 'books', 'notes', 'article', 'glossary', 'demos', 'mindmaps', 'links', 'archive', 'music', 'photos', 'diary', 'plan', 'guestbook', 'about'];
 function showView(name, keepScroll) {
   if (VIEWS.indexOf(name) < 0) name = 'home';
   withVT(() => {
@@ -1956,6 +2117,8 @@ function showView(name, keepScroll) {
     if (name !== 'glossary') closeTerm();
     if (name === 'demos') renderDemos();
     else closeDemo();
+    if (name === 'mindmaps') renderMindmaps();
+    else closeMapViewer();
     if (name !== 'notes') stopGraph();
     if (name === 'notes' && graphMode) {
       if (!graphData) renderGraph();
@@ -3070,6 +3233,17 @@ document.addEventListener('DOMContentLoaded', () => {
       if (fig && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); zoomFigure(fig); }
     });
   }
+
+  const mmGrid = $('#mindmapGrid');
+  if (mmGrid) mmGrid.addEventListener('click', e => {
+    const card = e.target.closest('[data-mm]');
+    if (!card || !mindmapData) return;
+    const m = (mindmapData.maps || []).find(x => x.id === card.dataset.mm);
+    if (m && mindmapsVisible()) openMapViewer(m);
+  });
+  initMapViewer();
+  /* 思维导图：启动即拉取元数据（几 KB），决定首页卡片与入口是否显示 */
+  ensureMindmaps().then(updateMindmapGate);
 
   const rssCopy = $('#rssCopy');
   if (rssCopy) rssCopy.addEventListener('click', () => {

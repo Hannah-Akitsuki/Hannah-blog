@@ -382,6 +382,66 @@ content:
             label: 来源（笔记文件名 · 章节）
             type: string
 
+  - name: mindmaps
+    label: 思维导图
+    type: file
+    path: data/mindmaps.json
+    format: json
+    fields:
+      - name: updated
+        label: 最后更新日期
+        type: date
+      - name: releaseAt
+        label: 公开时间（ISO 8601，如 2026-12-20T17:00:00+08:00；留空或过去时间=已公开）
+        type: string
+      - name: releaseNote
+        label: 公开说明
+        type: string
+      - name: maps
+        label: 导图列表
+        type: object
+        list:
+          collapsible: true
+          summary: "{title}"
+        fields:
+          - name: id
+            label: ID（英文小写）
+            type: string
+            required: true
+          - name: course
+            label: 课程
+            type: string
+          - name: title
+            label: 标题
+            type: string
+            required: true
+          - name: source
+            label: 来源
+            type: string
+          - name: added
+            label: 添加日期
+            type: date
+          - name: thumb
+            label: 缩略图（images/ 下相对路径）
+            type: string
+            required: true
+          - name: full
+            label: 原图（images/ 下相对路径）
+            type: string
+            required: true
+          - name: width
+            label: 原图宽（像素）
+            type: number
+          - name: height
+            label: 原图高（像素）
+            type: number
+          - name: thumbWidth
+            label: 缩略图宽
+            type: number
+          - name: thumbHeight
+            label: 缩略图高
+            type: number
+
   - name: site
     label: 站点设置
     type: file

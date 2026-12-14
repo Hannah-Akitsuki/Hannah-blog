@@ -1,0 +1,33 @@
+{
+  "updated": "2026-11-08",
+  "releaseAt": "2026-12-20T17:00:00+08:00",
+  "releaseNote": "2026-12-20 17:00 前仅站主可见，之后对所有人公开。",
+  "maps": [
+    {
+      "id": "coa",
+      "course": "计算机组成原理",
+      "title": "计算机组成原理 · 全书思维导图",
+      "source": "XMind 思维导图导出",
+      "added": "2026-11-08",
+      "thumb": "images/mindmaps/coa_thumb.webp",
+      "full": "images/mindmaps/coa.webp",
+      "width": 2464,
+      "height": 6511,
+      "thumbWidth": 1232,
+      "thumbHeight": 3255
+    },
+    {
+      "id": "os",
+      "course": "操作系统",
+      "title": "操作系统 · 全书思维导图",
+      "source": "XMind 思维导图导出",
+      "added": "2026-11-08",
+      "thumb": "images/mindmaps/os_thumb.webp",
+      "full": "images/mindmaps/os.webp",
+      "width": 2950,
+      "height": 7276,
+      "thumbWidth": 1475,
+      "thumbHeight": 3638
+    }
+  ]
+}

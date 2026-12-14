@@ -13,7 +13,7 @@
 /* 首屏不做切页动画 */
 document.documentElement.classList.add('booting');
 </script>
-<link rel="stylesheet" href="style.css?v=33">
+<link rel="stylesheet" href="style.css?v=34">
 <script type="importmap">
 {
   "imports": {
@@ -160,6 +160,12 @@ document.documentElement.classList.add('booting');
           <p>排序、树旋转、虚拟地址、Cache、页面置换、磁盘调度、TCP，一步一步看。</p>
           <span class="study-go">打开 →</span>
         </a>
+        <a class="study-card" href="#mindmaps" id="mindmapCard" hidden>
+          <span class="study-kicker">MIND MAP</span>
+          <b>思维导图</b>
+          <p>408 各科全书导图，点击进入可缩放查看器，支持拖拽平移与滚轮缩放。</p>
+          <span class="study-go">打开 →</span>
+        </a>
       </div>
     </div>
 
@@ -225,6 +231,7 @@ document.documentElement.classList.add('booting');
           <button class="seg-btn" id="notesModeGraph" type="button" role="tab" aria-selected="false">知识图谱</button>
           <a class="seg-btn seg-link" href="#glossary" role="tab">术语速查</a>
           <a class="seg-btn seg-link" href="#vis" role="tab">交互演示</a>
+          <a class="seg-btn seg-link" href="#mindmaps" role="tab" id="mindmapSeg" hidden>思维导图</a>
         </div>
         <div class="cards" id="notesCards"></div>
         <div class="graph-wrap" id="graphWrap" hidden>
@@ -267,6 +274,18 @@ document.documentElement.classList.add('booting');
     </div>
     <div class="demo-list" id="demoList"></div>
     <div class="demo-mount" id="demoMount" hidden></div>
+  </section>
+
+  <!-- 思维导图 -->
+  <section class="view page" id="view-mindmaps" data-view="mindmaps">
+    <div class="page-head">
+      <div class="eyebrow">MIND MAP</div>
+      <h1>思维导图</h1>
+      <p>408 各科的全书导图。点击卡片进入查看器：拖拽平移、滚轮缩放、双击切换 100%。</p>
+    </div>
+    <div class="mindmap-grid" id="mindmapGrid"></div>
+    <div class="empty" id="mindmapLocked" hidden>这部分内容还没有公开，到公开时间后会自动对所有人可见。</div>
+    <p class="tiny glossary-note" id="mindmapNote" hidden>导图为 XMind 导出的整图，仅站主预览阶段：图片文件仍在仓库里，直接拿到链接的人技术上可以访问，只是页面上不展示。</p>
   </section>
 
   <!-- 文章 -->
@@ -650,10 +669,28 @@ document.documentElement.classList.add('booting');
   </figure>
 </div>
 
+<!-- 思维导图查看器：拖拽平移 + 滚轮缩放 -->
+<div class="mm-viewer" id="mmViewer" hidden role="dialog" aria-modal="true" aria-label="思维导图查看器">
+  <div class="mm-bar">
+    <span class="mm-title" id="mmTitle"></span>
+    <span class="mm-hint">拖拽平移 · 滚轮缩放 · 双击 100%</span>
+    <div class="mm-actions">
+      <button class="mm-btn" id="mmZoomOut" type="button" aria-label="缩小">−</button>
+      <button class="mm-btn" id="mmZoomIn" type="button" aria-label="放大">+</button>
+      <button class="mm-btn" id="mmReset" type="button" aria-label="复位适配">适配</button>
+      <button class="mm-btn" id="mmClose" type="button" aria-label="关闭">×</button>
+    </div>
+  </div>
+  <div class="mm-stage" id="mmStage">
+    <img id="mmImg" alt="" draggable="false">
+    <div class="mm-loading" id="mmLoading" hidden>加载原图…</div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <!-- 不蒜子匿名访客计数（国内可达）；服务不可用时对应格子保持隐藏 -->
 <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
-<script src="app.js?v=31"></script>
+<script src="app.js?v=32"></script>
 <script type="module" src="scene3d.js?v=14"></script>
 </body>
 </html>
